@@ -1,0 +1,21 @@
+# Env
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+.agents/
+node_modules/
+dist/
+build/
+*.log
