@@ -53,7 +53,7 @@ func FetchTwelveDataPrice(symbol, apiKey string) (PriceData, error) {
 	defer resp.Body.Close()
 
 	var data struct {
-		Price         string `json:"price"`
+		Price         string `json:"previous_close"`
 		PercentChange string `json:"percent_change"`
 	}
 	

@@ -1,4 +1,5 @@
 # Implementation Checklist & Task Breakdown
+
 ## Financial Market Price Aggregator MVP (1 Week)
 
 **Estimated Effort**: 1 Full-Stack Developer | 7 Calendar Days | 45-50 Hours
@@ -30,6 +31,7 @@ Before you begin, ensure you have:
 ### Morning (2-3 hours)
 
 #### 1.1 Supabase Project Setup
+
 - [x] Create Supabase account
 - [x] Create new project
 - [x] Save Project URL
@@ -47,6 +49,7 @@ Before you begin, ensure you have:
 ---
 
 #### 1.2 Database Schema Creation
+
 - [x] Copy SQL schema from Supabase Setup Guide
 - [x] Go to Supabase SQL Editor
 - [x] Create tables: assets, price_history, watchlist, asset_requests
@@ -64,6 +67,7 @@ Before you begin, ensure you have:
 ### Afternoon (2-3 hours)
 
 #### 1.3 Row Level Security Configuration
+
 - [x] Enable RLS on watchlist table
 - [x] Create policy: Users can read own watchlist
 - [x] Create policy: Users can insert own watchlist
@@ -80,6 +84,7 @@ Before you begin, ensure you have:
 ---
 
 #### 1.4 Initial Data Insertion
+
 - [x] Copy and execute asset insertion SQL
 - [x] Verify 40 assets inserted (10 of each category)
 - [x] Query to confirm: `SELECT COUNT(*), category FROM assets GROUP BY category`
@@ -94,6 +99,7 @@ Before you begin, ensure you have:
 ---
 
 #### 1.5 Infrastructure Setup
+
 - [x] Create Redis instance on Tencent Cloud (or local Docker)
 - [x] Create RabbitMQ instance (or local Docker)
 - [x] Save connection strings (REDIS_URL, RABBITMQ_URL)
@@ -107,6 +113,7 @@ Before you begin, ensure you have:
 ---
 
 ### Day 1 Summary
+
 - [x] Supabase fully configured with schema + data
 - [x] RLS policies in place
 - [x] Redis + RabbitMQ online
@@ -120,6 +127,7 @@ Before you begin, ensure you have:
 ### Morning (3-4 hours)
 
 #### 2.1 Go Project Structure
+
 - [x] Initialize Go module
 - [x] Create directory structure:
   ```
@@ -144,6 +152,7 @@ Before you begin, ensure you have:
 ---
 
 #### 2.2 Dependencies Installation
+
 - [x] Install all required packages
 - [x] Verify go.mod updated with all dependencies
 - [x] Check no compilation errors: `go build`
@@ -153,6 +162,7 @@ Before you begin, ensure you have:
 ---
 
 #### 2.3 Configuration Management (config/config.go)
+
 - [x] Create config/config.go
 - [x] Implement LoadConfig() function
 - [x] Load from .env file
@@ -168,6 +178,7 @@ Before you begin, ensure you have:
 ### Afternoon (2-3 hours)
 
 #### 2.4 Database Connection (config/database.go)
+
 - [x] Create Supabase client wrapper
 - [x] Implement connection pooling
 - [x] Add health check function
@@ -183,11 +194,12 @@ func ConnectSupabase(config *Config) (*SupabaseClient, error) {
 
 **Time**: 15-20 minutes
 
-**Acceptance**: Can execute simple queries (e.g., SELECT COUNT(*) FROM assets)
+**Acceptance**: Can execute simple queries (e.g., SELECT COUNT(\*) FROM assets)
 
 ---
 
 #### 2.5 Redis Connection (services/redis.go)
+
 - [x] Create Redis client
 - [x] Implement Get/Set operations
 - [x] Add error handling & fallback
@@ -200,6 +212,7 @@ func ConnectSupabase(config *Config) (*SupabaseClient, error) {
 ---
 
 #### 2.6 Authentication Service (services/auth_service.go)
+
 - [x] Implement LoginUser() function
 - [x] Call Supabase Auth API
 - [x] Extract JWT token
@@ -213,6 +226,7 @@ func ConnectSupabase(config *Config) (*SupabaseClient, error) {
 ---
 
 ### Day 2 Summary
+
 - [x] Go project initialized with all dependencies
 - [x] Configuration management working
 - [x] Database & Redis connections working
@@ -226,18 +240,19 @@ func ConnectSupabase(config *Config) (*SupabaseClient, error) {
 ### Morning (3-4 hours)
 
 #### 3.1 Main Server Setup (main.go)
+
 ```go
 func main() {
     config := config.LoadConfig()
-    
+
     // Initialize clients
     supabase := config.ConnectSupabase()
     redis := services.ConnectRedis()
-    
+
     // Setup routes
     router := mux.NewRouter()
     setupRoutes(router, supabase, redis)
-    
+
     // Start server
     log.Fatal(http.ListenAndServe(":3001", router))
 }
@@ -256,6 +271,7 @@ func main() {
 ---
 
 #### 3.2 Auth Handlers (handlers/auth.go)
+
 - [x] POST /auth/login handler
 - [ ] POST /auth/logout handler (Supabase logout is client-side, but can add if needed)
 - [x] Implement JWT middleware
@@ -268,6 +284,7 @@ func main() {
 ---
 
 #### 3.3 Asset Handlers (handlers/assets.go)
+
 ```go
 // GET /api/assets?category=crypto&sort_by=price_desc
 type GetAssetsRequest struct {
@@ -293,6 +310,7 @@ type GetAssetsRequest struct {
 ### Afternoon (3-4 hours)
 
 #### 3.4 Watchlist Handlers (handlers/watchlist.go)
+
 - [x] GET /api/watchlist - Get user's watchlist (requires auth)
 - [x] POST /api/watchlist - Add asset (requires auth)
 - [x] DELETE /api/watchlist/:asset_id - Remove asset (requires auth)
@@ -306,6 +324,7 @@ type GetAssetsRequest struct {
 ---
 
 #### 3.5 Health Check Handler (handlers/health.go)
+
 ```go
 type HealthResponse struct {
     Status   string `json:"status"`
@@ -326,6 +345,7 @@ type HealthResponse struct {
 ---
 
 #### 3.6 Price Fetcher Service (services/price_fetch.go)
+
 ```go
 type PriceFetcher interface {
     FetchCrypto(symbol string) (float64, float64, error)
@@ -346,6 +366,7 @@ type PriceFetcher interface {
 ---
 
 ### Day 3 Summary
+
 - [x] All API handlers implemented
 - [x] Auth middleware working
 - [x] Asset endpoints returning cached prices
@@ -360,6 +381,7 @@ type PriceFetcher interface {
 ### Morning (2-3 hours)
 
 #### 4.1 RabbitMQ Setup (workers/rabbitmq.go)
+
 - [x] Create RabbitMQ connection
 - [x] Create exchange: `price_fetch`
 - [x] Create queue: `price_fetch_queue`
@@ -373,6 +395,7 @@ type PriceFetcher interface {
 ---
 
 #### 4.2 Price Fetch Worker (workers/price_fetcher.go)
+
 ```go
 func StartPriceFetcherWorker(config *Config) {
     // Connect to RabbitMQ
@@ -400,10 +423,11 @@ func StartPriceFetcherWorker(config *Config) {
 ### Afternoon (2-3 hours)
 
 #### 4.3 Scheduler (workers/scheduler.go)
+
 ```go
 func StartScheduler(config *Config) {
     ticker := time.NewTicker(5 * time.Minute)
-    
+
     for {
         <- ticker.C
         // Get all watched assets
@@ -425,6 +449,7 @@ func StartScheduler(config *Config) {
 ---
 
 #### 4.4 Integration: main.go Updates
+
 - [x] Start scheduler in goroutine
 - [x] Start worker in goroutine
 - [x] Handle graceful shutdown
@@ -437,6 +462,7 @@ func StartScheduler(config *Config) {
 ---
 
 #### 4.5 Monitoring & Logging
+
 - [x] Add structured logging (JSON format)
 - [x] Log scheduler triggers
 - [x] Log API calls and responses
@@ -450,6 +476,7 @@ func StartScheduler(config *Config) {
 ---
 
 ### Day 4 Summary
+
 - [x] RabbitMQ fully integrated
 - [x] Price fetcher worker functional
 - [x] Scheduler running every 5 minutes
@@ -464,15 +491,16 @@ func StartScheduler(config *Config) {
 ### Morning (3-4 hours)
 
 #### 5.1 Next.js Project Setup
+
 ```bash
 npx create-next-app@latest frontend --typescript --tailwind
 cd frontend
 npm install axios
 ```
 
-- [ ] Initialize Next.js project with TypeScript & Tailwind
-- [ ] Install dependencies: Axios (HTTP client)
-- [ ] Create `.env.local` with backend API URL:
+- [x] Initialize Next.js project with TypeScript & Tailwind
+- [x] Install dependencies: Axios (HTTP client)
+- [x] Create `.env.local` with backend API URL:
   ```
   NEXT_PUBLIC_API_URL=http://localhost:3001
   ```
@@ -485,35 +513,36 @@ npm install axios
 ---
 
 #### 5.2 API Client & Auth Service (services/api.ts)
+
 ```typescript
 // services/api.ts
-import axios from 'axios'
+import axios from "axios";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-})
+});
 
 // Inject JWT token from localStorage to every request
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
-  return config
-})
+  const token = localStorage.getItem("access_token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-export default api
+export default api;
 
 // services/auth.ts
 export const login = (email: string, password: string) =>
-  api.post('/auth/login', { email, password })
+  api.post("/auth/login", { email, password });
 
 export const register = (email: string, password: string) =>
-  api.post('/auth/register', { email, password })
+  api.post("/auth/register", { email, password });
 ```
 
-- [ ] Create `services/api.ts` — Axios instance with JWT interceptor
-- [ ] Create `services/auth.ts` — wrappers for `POST /auth/login` & `POST /auth/register`
-- [ ] Create `hooks/useAuth.ts` — read token from `localStorage`, expose `user`, `login()`, `logout()`
-- [ ] Test: `login()` returns `access_token` from backend
+- [x] Create `services/api.ts` — Axios instance with JWT interceptor
+- [x] Create `services/auth.ts` — wrappers for `POST /auth/login` & `POST /auth/register`
+- [x] Create `hooks/useAuth.ts` — read token from `localStorage`, expose `user`, `login()`, `logout()`
+- [x] Test: `login()` returns `access_token` from backend
 
 **Time**: 20-30 minutes
 
@@ -522,13 +551,14 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 5.3 Authentication Pages
-- [ ] Create `pages/login.tsx` — form: email + password inputs
-- [ ] Call `POST /auth/login` via `services/auth.ts`
-- [ ] Store returned `access_token` in `localStorage`
-- [ ] Redirect to `/dashboard` on success
-- [ ] Create `pages/register.tsx` — form calling `POST /auth/register`
-- [ ] Handle and display API error messages (e.g. "Invalid credentials")
-- [ ] Test: Register a new user → login → receive JWT
+
+- [x] Create `pages/login.tsx` — form: email + password inputs
+- [x] Call `POST /auth/login` via `services/auth.ts`
+- [x] Store returned `access_token` in `localStorage`
+- [x] Redirect to `/dashboard` on success
+- [x] Create `pages/register.tsx` — form calling `POST /auth/register`
+- [x] Handle and display API error messages (e.g. "Invalid credentials")
+- [x] Test: Register a new user → login → receive JWT
 
 **Time**: 45-60 minutes
 
@@ -537,11 +567,12 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 5.4 Protected Routes
-- [ ] Create `middleware.ts` (Next.js middleware) or `components/PrivateRoute.tsx`
-- [ ] Read `access_token` from `localStorage` — if missing, redirect to `/login`
-- [ ] Pass JWT via Axios interceptor for all API calls to `/api/*`
-- [ ] Handle `401 Unauthorized` response from backend → auto logout + redirect to login
-- [ ] Test: Accessing `/dashboard` without token redirects to `/login`
+
+- [x] Create `middleware.ts` (Next.js middleware) or `components/PrivateRoute.tsx`
+- [x] Read `access_token` from `localStorage` — if missing, redirect to `/login`
+- [x] Pass JWT via Axios interceptor for all API calls to `/api/*`
+- [x] Handle `401 Unauthorized` response from backend → auto logout + redirect to login
+- [x] Test: Accessing `/dashboard` without token redirects to `/login`
 
 **Time**: 20-30 minutes
 
@@ -552,12 +583,13 @@ export const register = (email: string, password: string) =>
 ### Afternoon (3-4 hours)
 
 #### 5.5 Dashboard Page (pages/dashboard.tsx)
-- [ ] Create layout: Header + Main content + Sidebar
-- [ ] Display "My Watchlist" section
-- [ ] Fetch watchlist from /api/watchlist
-- [ ] Display assets in table/card format
-- [ ] Show: Name | Price | 24h Change% | Action buttons
-- [ ] Test: Watchlist displays correctly
+
+- [x] Create layout: Header + Main content + Sidebar
+- [x] Display "My Watchlist" section
+- [x] Fetch watchlist from /api/watchlist
+- [x] Display assets in table/card format
+- [x] Show: Name | Price | 24h Change% | Action buttons
+- [x] Test: Watchlist displays correctly
 
 **Time**: 60-90 minutes
 
@@ -566,12 +598,13 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 5.6 Asset List Component (components/AssetList.tsx)
-- [ ] Create component to display asset list
-- [ ] Props: assets array, onAddClick callback
-- [ ] Table columns: Symbol | Name | Price | 24h Change%
-- [ ] Format prices (2 decimal places)
-- [ ] Color code changes (green for +, red for -)
-- [ ] Mobile responsive
+
+- [x] Create component to display asset list
+- [x] Props: assets array, onAddClick callback
+- [x] Table columns: Symbol | Name | Price | 24h Change%
+- [x] Format prices (2 decimal places)
+- [x] Color code changes (green for +, red for -)
+- [x] Mobile responsive
 
 **Time**: 45-60 minutes
 
@@ -580,13 +613,14 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 5.7 Add Asset Modal (components/AssetModal.tsx)
-- [ ] Modal component with form
-- [ ] Display all available assets (GET /api/assets)
-- [ ] Category filter dropdown
-- [ ] Search/filter by name or symbol
-- [ ] Select button to add to watchlist
-- [ ] "Request New Asset" button (placeholder)
-- [ ] Test: Can add asset to watchlist
+
+- [x] Modal component with form
+- [x] Display all available assets (GET /api/assets)
+- [x] Category filter dropdown
+- [x] Search/filter by name or symbol
+- [x] Select button to add to watchlist
+- [x] "Request New Asset" button (placeholder)
+- [x] Test: Can add asset to watchlist
 
 **Time**: 60-90 minutes
 
@@ -595,14 +629,15 @@ export const register = (email: string, password: string) =>
 ---
 
 ### Day 5 Summary
-- [ ] Next.js project created (no Supabase JS dependency)
-- [ ] API client with JWT interceptor configured
-- [ ] Register & Login pages functional (calls backend `/auth/*`)
-- [ ] Protected routes working (token from localStorage)
-- [ ] Dashboard displays watchlist with prices from backend
-- [ ] Can add assets to watchlist
-- [ ] Basic UI responsive
-- [ ] Test: Complete register → login → view watchlist → add asset flow
+
+- [x] Next.js project created (no Supabase JS dependency)
+- [x] API client with JWT interceptor configured
+- [x] Register & Login pages functional (calls backend `/auth/*`)
+- [x] Protected routes working (token from localStorage)
+- [x] Dashboard displays watchlist with prices from backend
+- [x] Can add assets to watchlist
+- [x] Basic UI responsive
+- [x] Test: Complete register → login → view watchlist → add asset flow
 
 ---
 
@@ -611,10 +646,11 @@ export const register = (email: string, password: string) =>
 ### Morning (3-4 hours)
 
 #### 6.1 Filter & Sort Features
-- [ ] Filter by category: Crypto / Stock / Commodity / Currency
-- [ ] Sort by: Price, Change%, Top Gainer
-- [ ] Update UI to reflect filters
-- [ ] Test all combinations
+
+- [x] Filter by category: Crypto / Stock / Commodity / Currency
+- [x] Sort by: Price, Change%, Top Gainer
+- [x] Update UI to reflect filters
+- [x] Test all combinations
 
 **Time**: 45-60 minutes
 
@@ -623,12 +659,13 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 6.2 Responsive Design
-- [ ] Mobile breakpoints: 320px, 768px, 1024px
-- [ ] Test on mobile devices (or DevTools)
-- [ ] Navigation responsive
-- [ ] Tables/cards adapt to screen size
-- [ ] Touch-friendly buttons
-- [ ] Test: Works on iPhone, Android, iPad
+
+- [x] Mobile breakpoints: 320px, 768px, 1024px
+- [x] Test on mobile devices (or DevTools)
+- [x] Navigation responsive
+- [x] Tables/cards adapt to screen size
+- [x] Touch-friendly buttons
+- [x] Test: Works on iPhone, Android, iPad
 
 **Time**: 45-60 minutes
 
@@ -637,11 +674,12 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 6.3 Error Handling & Loading States
-- [ ] Show loading spinner while fetching
-- [ ] Handle API errors gracefully
-- [ ] Display error messages to user
-- [ ] Retry buttons for failed requests
-- [ ] Test: Disconnect backend and see error messages
+
+- [x] Show loading spinner while fetching
+- [x] Handle API errors gracefully
+- [x] Display error messages to user
+- [x] Retry buttons for failed requests
+- [x] Test: Disconnect backend and see error messages
 
 **Time**: 30-45 minutes
 
@@ -650,11 +688,12 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 6.4 Price Updates (Real-time?)
-- [ ] Add auto-refresh every 30 seconds (polling)
+
+- [x] Add auto-refresh every 30 seconds (polling)
 - [ ] Or: Implement SSE/WebSocket for real-time (optional)
-- [ ] Show last update timestamp
-- [ ] Loading indicator during refresh
-- [ ] Test: Prices update automatically
+- [x] Show last update timestamp
+- [x] Loading indicator during refresh
+- [x] Test: Prices update automatically
 
 **Time**: 30-45 minutes
 
@@ -665,10 +704,11 @@ export const register = (email: string, password: string) =>
 ### Afternoon (2-3 hours)
 
 #### 6.5 Remove from Watchlist
-- [ ] Add delete button to each watchlist item
-- [ ] Call DELETE /api/watchlist/:asset_id
-- [ ] Remove from UI on success
-- [ ] Show confirmation before delete
+
+- [x] Add delete button to each watchlist item
+- [x] Call DELETE /api/watchlist/:asset_id
+- [x] Remove from UI on success
+- [x] Show confirmation before delete
 
 **Time**: 20-30 minutes
 
@@ -677,10 +717,11 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 6.6 Settings/Config Page (Optional)
-- [ ] Show configuration options
-- [ ] Toggle: Show request asset button
-- [ ] Configure auto-refresh interval
-- [ ] Dark mode toggle (nice to have)
+
+- [x] Show configuration options
+- [x] Toggle: Show request asset button
+- [x] Configure auto-refresh interval
+- [x] Dark mode toggle (nice to have)
 
 **Time**: 30-45 minutes
 
@@ -689,11 +730,12 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 6.7 CSS/Styling Improvements
-- [ ] Consistent color scheme
-- [ ] Typography (fonts, sizes)
-- [ ] Spacing (margins, padding)
-- [ ] Component animations (fade-in, transitions)
-- [ ] Branding (logo, favicon)
+
+- [x] Consistent color scheme
+- [x] Typography (fonts, sizes)
+- [x] Spacing (margins, padding)
+- [x] Component animations (fade-in, transitions)
+- [x] Branding (logo, favicon)
 
 **Time**: 45-60 minutes
 
@@ -702,12 +744,13 @@ export const register = (email: string, password: string) =>
 ---
 
 ### Day 6 Summary
-- [ ] All UI features complete
-- [ ] Mobile responsive
-- [ ] Error handling in place
-- [ ] Auto-refresh working
-- [ ] App looks professional
-- [ ] Test: End-to-end flow on multiple devices
+
+- [x] All UI features complete
+- [x] Mobile responsive
+- [x] Error handling in place
+- [x] Auto-refresh working
+- [x] App looks professional
+- [x] Test: End-to-end flow on multiple devices
 
 ---
 
@@ -716,6 +759,7 @@ export const register = (email: string, password: string) =>
 ### Morning (2-3 hours)
 
 #### 7.1 Backend Deployment
+
 - [ ] Build Docker image for backend
 - [ ] Push to Tencent Cloud Container Registry
 - [ ] Deploy to Tencent Cloud (TKE or CVM)
@@ -731,6 +775,7 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 7.2 Frontend Deployment
+
 - [ ] Build Next.js app: `npm run build`
 - [ ] Push to Tencent Cloud or Vercel
 - [ ] Configure environment variables
@@ -745,6 +790,7 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 7.3 Database Backup
+
 - [ ] Export Supabase data (optional)
 - [ ] Document backup procedure
 - [ ] Setup automated backups (Supabase handles this)
@@ -756,6 +802,7 @@ export const register = (email: string, password: string) =>
 ### Afternoon (2-3 hours)
 
 #### 7.4 End-to-End Testing
+
 - [ ] Test login with demo credentials
 - [ ] View asset list
 - [ ] Filter by category
@@ -775,6 +822,7 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 7.5 Performance Testing
+
 - [ ] Measure page load time (target: < 3 seconds)
 - [ ] Check API response time
 - [ ] Verify price updates happen every 5 minutes
@@ -788,6 +836,7 @@ export const register = (email: string, password: string) =>
 ---
 
 #### 7.6 Documentation
+
 - [ ] Update README with setup instructions
 - [ ] Document API endpoints
 - [ ] Create deployment guide
@@ -802,6 +851,7 @@ export const register = (email: string, password: string) =>
 ---
 
 ### Day 7 Summary
+
 - [ ] Backend deployed and running
 - [ ] Frontend deployed and running
 - [ ] All features tested
@@ -815,12 +865,14 @@ export const register = (email: string, password: string) =>
 Create test cases for each feature:
 
 ### Authentication
+
 - [ ] Login with correct credentials → success
 - [ ] Login with wrong password → error
 - [ ] Logout → token invalidated
 - [ ] Access protected route without auth → redirect to login
 
 ### Assets Display
+
 - [ ] GET /api/assets returns 40 assets
 - [ ] GET /api/assets?category=crypto filters correctly
 - [ ] Prices display with 2 decimals
@@ -828,6 +880,7 @@ Create test cases for each feature:
 - [ ] Prices update every 5 minutes
 
 ### Watchlist
+
 - [ ] POST /api/watchlist adds asset
 - [ ] GET /api/watchlist returns user's assets only
 - [ ] DELETE /api/watchlist removes asset
@@ -835,12 +888,14 @@ Create test cases for each feature:
 - [ ] RLS prevents accessing other users' lists
 
 ### Error Handling
+
 - [ ] API down → show cached price + error message
 - [ ] Network error → graceful error display
 - [ ] Invalid input → validation error
 - [ ] Rate limit → backoff and retry
 
 ### Performance
+
 - [ ] Page load < 3 seconds on 4G
 - [ ] API response < 500ms
 - [ ] Scheduler runs every 5 minutes
@@ -890,6 +945,7 @@ Create test cases for each feature:
 ## Quick Reference: Files to Create
 
 ### Backend (Go)
+
 ```
 main.go
 ├── handlers/
@@ -923,6 +979,7 @@ main.go
 ```
 
 ### Frontend (Next.js)
+
 ```
 app/
 ├── page.tsx (home redirect)
@@ -960,11 +1017,13 @@ app/
 **Good luck! You've got this! 🚀**
 
 For any questions, refer back to:
+
 - PRD Document: Detailed requirements
 - Technical Architecture: System design
 - Supabase Setup Guide: Database configuration
 
 Questions? Check:
+
 1. PRD for feature requirements
 2. Technical Architecture for how things connect
 3. API specification for endpoint details

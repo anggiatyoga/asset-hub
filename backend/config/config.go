@@ -21,11 +21,13 @@ type Config struct {
 var globalConfig *Config
 
 func LoadConfig() *Config {
-	// Load .env file from the root directory
-	err := godotenv.Load("../.env")
-	if err != nil {
-		log.Println("Warning: .env file not found, using environment variables")
+	// Load .env file (optional, falls back to environment variables in Docker)
+	for _, f := range []string{".env", "../.env"} {
+		if err := godotenv.Load(f); err == nil {
+			break
+		}
 	}
+	log.Println("Config loaded from environment")
 
 	globalConfig = &Config{
 		SupabaseURL:   getEnv("NEXT_PUBLIC_SUPABASE_URL", ""),

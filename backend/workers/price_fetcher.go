@@ -32,7 +32,7 @@ func StartPriceFetcherWorker() {
 		false,               // no-wait
 		nil,                 // args
 	)
-	if err != nil {
+	if err != nil {	
 		logger.Error("Worker: failed to register consumer", err)
 		return
 	}
