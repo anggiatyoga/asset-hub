@@ -1,0 +1,284 @@
+basePath: /
+definitions:
+  handlers.HealthResponse:
+    properties:
+      database:
+        type: string
+      redis:
+        type: string
+      status:
+        type: string
+    type: object
+  models.Asset:
+    properties:
+      api_source:
+        type: string
+      category:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      symbol:
+        type: string
+    type: object
+  models.AssetWithPrice:
+    properties:
+      api_source:
+        type: string
+      category:
+        type: string
+      change_24h:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: string
+      last_update:
+        type: string
+      name:
+        type: string
+      price:
+        type: number
+      symbol:
+        type: string
+    type: object
+  models.PaginatedAssetsResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/models.AssetWithPrice'
+        type: array
+      meta:
+        $ref: '#/definitions/models.PaginationMeta'
+    type: object
+  models.PaginationMeta:
+    properties:
+      current_page:
+        type: integer
+      limit:
+        type: integer
+      total_items:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  models.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  models.Watchlist:
+    properties:
+      asset_id:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      user_id:
+        type: string
+    type: object
+host: localhost:3001
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a real-time price monitoring platform.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Financial Market Price Aggregator API
+  version: "1.0"
+paths:
+  /api/assets:
+    get:
+      description: Get all assets with current price data from cache or database
+      parameters:
+      - description: Filter by category (crypto, stock, commodity, currency)
+        in: query
+        name: category
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 10)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.PaginatedAssetsResponse'
+      summary: Get assets
+      tags:
+      - Assets
+  /api/assets/{id}:
+    get:
+      description: Get specific asset details and current price
+      parameters:
+      - description: Asset ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.AssetWithPrice'
+      summary: Get asset by ID
+      tags:
+      - Assets
+  /api/watchlist:
+    get:
+      description: Get all assets in the authenticated user's watchlist
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Asset'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Get user watchlist
+      tags:
+      - Watchlist
+    post:
+      consumes:
+      - application/json
+      description: Add an asset to the authenticated user's watchlist
+      parameters:
+      - description: Asset ID
+        in: body
+        name: asset
+        required: true
+        schema:
+          additionalProperties:
+            type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Watchlist'
+      security:
+      - BearerAuth: []
+      summary: Add to watchlist
+      tags:
+      - Watchlist
+  /api/watchlist/{asset_id}:
+    delete:
+      description: Remove an asset from the authenticated user's watchlist
+      parameters:
+      - description: Asset ID
+        in: path
+        name: asset_id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Remove from watchlist
+      tags:
+      - Watchlist
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user with email and password
+      parameters:
+      - description: Login credentials
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successfully authenticated
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            type: string
+      summary: Authenticate user
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user with email and password
+      parameters:
+      - description: Registration credentials
+        in: body
+        name: register
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Successfully registered
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Register user
+      tags:
+      - Auth
+  /health:
+    get:
+      description: Check if the database and cache are online
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.HealthResponse'
+      summary: System health check
+      tags:
+      - Health
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
